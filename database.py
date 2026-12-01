@@ -150,6 +150,17 @@ try:
                     lists.append([key, [value]])
 
 
+            #recover the saved LPOP command
+            elif command[0] == "LPOP":
+                key = command[1]
+
+                #search for the list and remove the first value
+                for item in lists:
+                    if item[0] == key and item[1]:
+                        item[1].pop(0)
+                        break
+
+
 
             #clear all previous data and expiration times
             elif command[0] == "FLUSHDB":
@@ -257,9 +268,9 @@ while True:
                 break
 
 
-        #if the key does not exist, display NULL
+        #if the key does not exist, display an empty response
         if not found:
-            print("NULL")
+            print("")
 
 
 
@@ -376,7 +387,7 @@ while True:
 
             #if the key does not exist, display NULL
             if not found:
-                print("NULL")
+                print("")
 
 
     #set an expiration time for a key
@@ -444,18 +455,20 @@ while True:
 
     #retrieve keys within the given range
     elif command[0] == "RANGE":
-        start = command[1]
-        end = command[2]
+        start = command[1].strip('"')
+        end = command[2].strip('"')
         keys = []
 
         #search for keys within the given range
         for item in database:
-            if start <= item[0] <= end:
+            if (start == "" or start <= item[0]) and (end == "" or item[0] <= end):
                 keys.append(item[0])
 
         #sort and display the keys
         for key in sorted(keys):
             print(key)
+
+        print ("END")
 
 
     #start a new transaction
@@ -670,6 +683,29 @@ while True:
         #if the list does not exist, display NULL
         if not found:
             print("NULL")
+
+
+    #remove and return the first value from a list
+    elif command[0] == "LPOP":
+        key = command[1]
+        found = False
+
+        #search for the list
+        for item in lists:
+            if item[0] == key and item[1]:
+                value = item[1].pop(0)
+                print(value)
+                found = True
+                break
+
+        #if a value was removed, save the command
+        if found:
+            if not transaction:
+                with open("data.db", "a") as file:
+                    file.write("LPOP " + key + "\n")
+        else:
+            print("NULL")
+
 
 
     #increase the numeric value by 1

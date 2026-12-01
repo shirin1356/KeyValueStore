@@ -20,7 +20,7 @@ with tempfile.TemporaryDirectory() as folder:
     )
 
     #check if the output matches the expected result
-    assert result.stdout.splitlines() == ["OK", "Sara", "1", "1", "NULL"]
+    assert result.stdout.splitlines() == ["OK", "Sara", "1", "1", ""]
 
     print("Basic tests passed!")
 
